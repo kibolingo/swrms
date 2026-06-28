@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SWRMS — Login</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; }
+
+    #login-page {
+      display: flex; min-height: 100vh;
+      align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0D4A2A 0%, #061f12 100%);
+      padding: 2rem;
+    }
+    .login-box {
+      background: #fff; border-radius: 20px;
+      padding: 2.5rem; width: 100%; max-width: 420px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+    }
+    .login-logo { font-size: 2rem; font-weight: 700; color: #0D4A2A; text-align: center; margin-bottom: 0.25rem; }
+    .login-logo span { color: #2ECC71; }
+    .login-subtitle { font-size: 0.82rem; color: #6B7A6E; text-align: center; margin-bottom: 1.5rem; }
+
+    .tabs { display: flex; border-bottom: 2px solid rgba(13,74,42,0.1); margin-bottom: 1.5rem; }
+    .tab {
+      flex: 1; padding: 0.75rem; text-align: center; cursor: pointer;
+      font-weight: 700; color: #6B7A6E;
+      border-bottom: 3px solid transparent; margin-bottom: -2px;
+    }
+    .tab.active { color: #0D4A2A; border-bottom-color: #2ECC71; }
+
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+
+    .error-msg {
+      background: rgba(231,76,60,0.08);
+      border: 1px solid rgba(231,76,60,0.25);
+      color: #c0392b; border-radius: 8px;
+      padding: 0.75rem; font-size: 0.82rem;
+      margin-bottom: 1rem; text-align: center;
+    }
+
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: #1A1A2E; margin: 0.75rem 0 0.3rem; }
+    input, select {
+      width: 100%; padding: 0.75rem 1rem;
+      border: 1.5px solid rgba(13,74,42,0.15); border-radius: 8px;
+      font-size: 0.9rem; background: #F7F9F4; outline: none;
+    }
+    input:focus, select:focus { border-color: #27AE60; background: #fff; }
+
+    .submit-btn {
+      width: 100%; padding: 0.9rem;
+      background: #0D4A2A; color: #fff;
+      border: none; cursor: pointer; border-radius: 10px;
+      font-size: 1.1rem; font-weight: 700;
+      margin-top: 1.25rem; transition: background 0.2s;
+    }
+    .submit-btn:hover { background: #27AE60; }
+
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.75rem 0; }
+    .role-opt {
+      border: 2px solid rgba(13,74,42,0.15); border-radius: 10px;
+      padding: 0.85rem; cursor: pointer; text-align: center; transition: all 0.2s;
+    }
+    .role-opt.selected { border-color: #2ECC71; background: #E8F8EE; }
+    .role-opt .ri { font-size: 1.4rem; margin-bottom: 0.25rem; }
+    .role-opt .rl { font-weight: 700; font-size: 0.85rem; color: #0D4A2A; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  </style>
+</head>
+<body>
+<div id="login-page">
+  <div class="login-box">
+
+    <div class="login-logo">SW<span>R</span>MS</div>
+    <div class="login-subtitle">Smart Waste Reporting &amp; Monitoring System · Njiro, Arusha</div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('signin')">Sign In</div>
+      <div class="tab" onclick="switchTab('register')">Create Account</div>
+    </div>
+
+    <!-- Django messages (errors) -->
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="error-msg">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- SIGN IN FORM -->
+    <div class="form-section active" id="tab-signin">
+      <form method="POST" action="{% url 'login' %}">
+        {% csrf_token %}
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="you@example.com" required/>
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter your password" required/>
+        <button class="submit-btn" type="submit">Sign In →</button>
+      </form>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div class="form-section" id="tab-register">
+      <form method="POST" action="{% url 'register' %}">
+        {% csrf_token %}
+
+        <div style="font-size:0.8rem;font-weight:600;color:#1A1A2E;margin-bottom:0.5rem;">
+          I am registering as:
+        </div>
+        <div class="role-grid">
+          <div class="role-opt selected" id="role-resident" onclick="selectRole('resident')">
+            <div class="ri">👥</div>
+            <div class="rl">Resident</div>
+          </div>
+          <div class="role-opt" id="role-admin" onclick="selectRole('admin')">
+            <div class="ri">🏢</div>
+            <div class="rl">Staff / Admin</div>
+          </div>
+        </div>
+        <input type="hidden" name="role" id="role-input" value="resident"/>
+
+        <div class="form-row">
+          <div>
+            <label>First Name</label>
+            <input type="text" name="first_name" placeholder="Joshua" required/>
+          </div>
+          <div>
+            <label>Last Name</label>
+            <input type="text" name="last_name" placeholder="Shirima" required/>
+          </div>
+        </div>
+
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="you@example.com" required/>
+
+        <label>Phone Number</label>
+        <input type="tel" name="phone" placeholder="+255 7XX XXX XXX"/>
+
+        <label>Neighbourhood / Area</label>
+        <input type="text" name="area" placeholder="e.g. Njiro Block C"/>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Create a strong password" required/>
+
+        <button class="submit-btn" type="submit">Create Account →</button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(function(t, i) {
+    t.classList.toggle('active', tab === 'signin' ? i === 0 : i === 1);
+  });
+  document.getElementById('tab-signin').classList.toggle('active', tab === 'signin');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+}
+
+function selectRole(role) {
+  document.getElementById('role-resident').classList.toggle('selected', role === 'resident');
+  document.getElementById('role-admin').classList.toggle('selected', role === 'admin');
+  document.getElementById('role-input').value = role;
+}
+</script>
+</body>
+</html>

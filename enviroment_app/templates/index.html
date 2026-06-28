@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SWRMS — Smart Waste Reporting & Monitoring System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --forest:#0D4A2A; --leaf:#2ECC71; --leaf-mid:#27AE60;
+    --leaf-pale:#E8F8EE; --amber:#F4A827; --slate:#1A1A2E;
+    --cream:#F7F9F4; --muted:#6B7A6E; --white:#FFFFFF;
+    --shadow:0 4px 24px rgba(13,74,42,0.12);
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family:'Inter',sans-serif; background:var(--cream); color:var(--slate); overflow-x:hidden; }
+
+  /* NAV */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 5%; height:64px;
+    background:rgba(13,74,42,0.96); backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(46,204,113,0.2);
+  }
+  .nav-logo { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1.4rem; color:var(--white); letter-spacing:.04em; text-decoration:none; }
+  .nav-logo span { color:var(--leaf); }
+  .nav-links { display:flex; gap:2rem; list-style:none; align-items:center; }
+  .nav-links a { color:rgba(255,255,255,0.75); text-decoration:none; font-size:.875rem; font-weight:500; transition:color .2s; cursor:pointer; }
+  .nav-links a:hover { color:var(--leaf); }
+  .nav-cta { background:var(--leaf); color:var(--forest)!important; padding:.45rem 1.1rem; border-radius:6px; font-weight:600!important; }
+  .nav-logout { color:rgba(255,255,255,0.6)!important; border:1px solid rgba(255,255,255,0.2); padding:.4rem 1rem; border-radius:6px; }
+  .nav-logout:hover { color:#ff7675!important; border-color:#ff7675!important; }
+  .nav-user { font-size:.82rem; color:rgba(255,255,255,.7); }
+
+  /* HERO */
+  #hero {
+    min-height:100vh;
+    background:linear-gradient(135deg,var(--forest) 0%,#0a3d22 50%,#061f12 100%);
+    display:grid; grid-template-columns:1fr 1fr;
+    align-items:center; padding:64px 5% 0; gap:3rem;
+    position:relative; overflow:hidden;
+  }
+  #hero::before { content:''; position:absolute; inset:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ccircle cx='30' cy='30' r='1' fill='rgba(46,204,113,0.07)'/%3E%3C/svg%3E") repeat; }
+  .hero-eyebrow { font-family:'Rajdhani',sans-serif; font-size:.8rem; font-weight:600; letter-spacing:.2em; color:var(--leaf); text-transform:uppercase; margin-bottom:1rem; display:flex; align-items:center; gap:.5rem; }
+  .hero-eyebrow::before { content:''; display:inline-block; width:24px; height:2px; background:var(--leaf); }
+  .hero-title { font-family:'Rajdhani',sans-serif; font-size:clamp(2.4rem,5vw,3.8rem); font-weight:700; color:var(--white); line-height:1.1; margin-bottom:1.2rem; }
+  .hero-title .accent { color:var(--leaf); }
+  .hero-sub { font-size:1.05rem; color:rgba(255,255,255,.72); line-height:1.7; max-width:480px; margin-bottom:2rem; }
+  .hero-actions { display:flex; gap:1rem; flex-wrap:wrap; }
+  .btn-primary { background:var(--leaf); color:var(--forest); font-weight:700; font-size:.95rem; padding:.8rem 2rem; border-radius:8px; transition:transform .2s,background .2s; font-family:'Rajdhani',sans-serif; border:none; cursor:pointer; }
+  .btn-primary:hover { background:#34d977; transform:translateY(-2px); }
+  .btn-secondary { background:transparent; color:rgba(255,255,255,.85); font-weight:600; font-size:.95rem; padding:.8rem 2rem; border-radius:8px; border:1.5px solid rgba(255,255,255,.3); transition:border-color .2s,color .2s; font-family:'Rajdhani',sans-serif; cursor:pointer; }
+  .btn-secondary:hover { border-color:var(--leaf); color:var(--leaf); }
+  .hero-badges { display:flex; gap:1.2rem; margin-top:2.5rem; flex-wrap:wrap; }
+  .badge { display:flex; align-items:center; gap:.4rem; font-size:.78rem; color:rgba(255,255,255,.55); font-weight:500; }
+
+  /* MAP MOCKUP */
+  .hero-visual { position:relative; display:flex; align-items:center; justify-content:center; }
+  .map-mockup { width:100%; max-width:480px; background:#0f2d1a; border-radius:16px; border:1px solid rgba(46,204,113,.2); overflow:hidden; box-shadow:0 24px 64px rgba(0,0,0,.5); }
+  .map-header { background:#0a2014; padding:.75rem 1rem; display:flex; align-items:center; gap:.5rem; border-bottom:1px solid rgba(46,204,113,.15); }
+  .map-dot { width:10px; height:10px; border-radius:50%; }
+  .map-title-bar { flex:1; background:rgba(255,255,255,.06); border-radius:4px; height:20px; display:flex; align-items:center; padding:0 .5rem; font-size:.7rem; color:rgba(255,255,255,.4); font-family:monospace; }
+  .map-body { padding:1.25rem; min-height:320px; position:relative; background:#0f2d1a; }
+  .map-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(46,204,113,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(46,204,113,.06) 1px,transparent 1px); background-size:30px 30px; }
+  .pin { position:absolute; display:flex; flex-direction:column; align-items:center; cursor:pointer; }
+  .pin-dot { width:14px; height:14px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); }
+  .pin-dot.amber { background:var(--amber); animation:ping 2s infinite; }
+  .pin-dot.red { background:#e74c3c; animation:ping 2s infinite .4s; }
+  .pin-dot.green { background:var(--leaf); }
+  @keyframes ping { 0%{box-shadow:0 0 0 0 rgba(244,168,39,.5);}70%{box-shadow:0 0 0 10px rgba(244,168,39,0);}100%{box-shadow:0 0 0 0 rgba(244,168,39,0);} }
+  .pin-label { margin-top:4px; background:rgba(0,0,0,.75); color:#fff; font-size:.6rem; padding:2px 5px; border-radius:3px; white-space:nowrap; }
+  .report-feed { position:absolute; bottom:1rem; right:1rem; left:1rem; background:rgba(10,32,20,.96); border:1px solid rgba(46,204,113,.25); border-radius:10px; padding:.75rem 1rem; }
+  .feed-title { font-size:.65rem; font-weight:600; color:var(--leaf); letter-spacing:.1em; text-transform:uppercase; margin-bottom:.5rem; display:flex; align-items:center; gap:.4rem; }
+  .live-dot { width:6px; height:6px; border-radius:50%; background:var(--leaf); animation:blink 1.2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:.2} }
+  .feed-item { display:flex; align-items:center; gap:.6rem; padding:.35rem 0; border-bottom:1px solid rgba(255,255,255,.05); opacity:0; transform:translateX(12px); transition:opacity .5s,transform .5s; font-size:.72rem; color:rgba(255,255,255,.8); }
+  .feed-item.show { opacity:1; transform:translateX(0); }
+  .feed-item:last-child { border-bottom:none; }
+  .feed-type { font-size:.6rem; font-weight:600; padding:2px 6px; border-radius:3px; white-space:nowrap; flex-shrink:0; }
+  .type-plastic { background:rgba(52,152,219,.25); color:#74b9ff; }
+  .type-organic { background:rgba(39,174,96,.25); color:var(--leaf); }
+  .type-hazard { background:rgba(231,76,60,.25); color:#ff7675; }
+  .feed-loc { flex:1; }
+  .feed-status { font-size:.6rem; font-weight:600; padding:2px 6px; border-radius:3px; white-space:nowrap; }
+  .status-pending { background:rgba(244,168,39,.2); color:var(--amber); }
+  .status-resolved { background:rgba(46,204,113,.2); color:var(--leaf); }
+  .status-dispatch { background:rgba(155,89,182,.2); color:#a29bfe; }
+
+  /* STATS */
+  #stats { background:var(--forest); padding:2.5rem 5%; display:grid; grid-template-columns:repeat(4,1fr); border-top:3px solid var(--leaf-mid); }
+  .stat-item { padding:1.5rem 2rem; text-align:center; border-right:1px solid rgba(255,255,255,.08); }
+  .stat-item:last-child { border-right:none; }
+  .stat-num { font-family:'Rajdhani',sans-serif; font-size:2.6rem; font-weight:700; color:var(--leaf); line-height:1; margin-bottom:.3rem; }
+  .stat-label { font-size:.78rem; color:rgba(255,255,255,.6); font-weight:500; }
+
+  /* SECTIONS */
+  section:not(#hero) { padding:6rem 5%; }
+  .section-eyebrow { font-family:'Rajdhani',sans-serif; font-size:.75rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--leaf-mid); margin-bottom:.75rem; }
+  .section-title { font-family:'Rajdhani',sans-serif; font-size:clamp(1.8rem,3.5vw,2.8rem); font-weight:700; color:var(--forest); line-height:1.2; margin-bottom:1rem; }
+  .section-sub { font-size:1rem; color:var(--muted); line-height:1.7; max-width:560px; margin-bottom:3rem; }
+
+  /* PROBLEM */
+  #problem { background:var(--white); }
+  .problem-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center; }
+  .problem-cards { display:flex; flex-direction:column; gap:1rem; }
+  .problem-card { display:flex; gap:1rem; align-items:flex-start; padding:1.2rem 1.5rem; border-radius:12px; border-left:4px solid; background:var(--cream); transition:transform .2s,box-shadow .2s; }
+  .problem-card:hover { transform:translateX(4px); box-shadow:var(--shadow); }
+  .problem-card.critical { border-color:#e74c3c; }
+  .problem-card.warning { border-color:var(--amber); }
+  .problem-card.info { border-color:var(--leaf-mid); }
+  .pc-icon { font-size:1.5rem; flex-shrink:0; margin-top:2px; }
+  .pc-title { font-family:'Rajdhani',sans-serif; font-size:1rem; font-weight:700; color:var(--slate); margin-bottom:.25rem; }
+  .pc-text { font-size:.85rem; color:var(--muted); line-height:1.5; }
+  .quote-block { background:var(--forest); color:var(--white); padding:2.5rem; border-radius:16px; position:relative; overflow:hidden; }
+  .quote-block::before { content:'"'; position:absolute; top:-.5rem; left:1rem; font-size:8rem; color:rgba(46,204,113,.12); font-family:Georgia,serif; line-height:1; }
+  .quote-text { font-size:1.1rem; line-height:1.7; font-style:italic; position:relative; z-index:1; margin-bottom:1.2rem; }
+  .quote-attr { font-size:.8rem; color:var(--leaf); font-weight:600; letter-spacing:.05em; text-transform:uppercase; }
+
+  /* HOW */
+  #how { background:var(--cream); }
+  .steps-container { display:grid; grid-template-columns:repeat(3,1fr); gap:2rem; position:relative; }
+  .steps-container::before { content:''; position:absolute; top:48px; left:calc(16.67% + 48px); right:calc(16.67% + 48px); height:2px; background:linear-gradient(90deg,var(--leaf-mid),var(--leaf)); z-index:0; }
+  .step-card { background:var(--white); border-radius:16px; padding:2rem; text-align:center; box-shadow:0 2px 12px rgba(13,74,42,.07); border:1px solid rgba(13,74,42,.08); position:relative; z-index:1; transition:transform .25s,box-shadow .25s; }
+  .step-card:hover { transform:translateY(-6px); box-shadow:var(--shadow); }
+  .step-num-wrap { width:96px; height:96px; border-radius:50%; background:var(--leaf-pale); border:3px solid var(--leaf); display:flex; align-items:center; justify-content:center; margin:0 auto 1.5rem; position:relative; }
+  .step-icon { font-size:2.2rem; }
+  .step-num { position:absolute; top:-6px; right:-6px; width:26px; height:26px; background:var(--forest); color:var(--leaf); border-radius:50%; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:.8rem; display:flex; align-items:center; justify-content:center; border:2px solid var(--white); }
+  .step-title { font-family:'Rajdhani',sans-serif; font-size:1.2rem; font-weight:700; color:var(--forest); margin-bottom:.75rem; }
+  .step-text { font-size:.88rem; color:var(--muted); line-height:1.6; }
+
+  /* TECH */
+  #tech { background:var(--slate); color:var(--white); }
+  #tech .section-title { color:var(--white); }
+  #tech .section-sub { color:rgba(255,255,255,.6); }
+  .tech-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; }
+  .tech-card { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:1.75rem; transition:background .2s,border-color .2s,transform .2s; }
+  .tech-card:hover { background:rgba(46,204,113,.07); border-color:rgba(46,204,113,.3); transform:translateY(-4px); }
+  .tech-icon { width:52px; height:52px; border-radius:12px; background:rgba(46,204,113,.12); display:flex; align-items:center; justify-content:center; font-size:1.5rem; margin-bottom:1rem; border:1px solid rgba(46,204,113,.2); }
+  .tech-name { font-family:'Rajdhani',sans-serif; font-size:1.05rem; font-weight:700; color:var(--white); margin-bottom:.25rem; }
+  .tech-tag { font-size:.7rem; color:var(--leaf); font-weight:600; letter-spacing:.08em; text-transform:uppercase; margin-bottom:.5rem; }
+  .tech-desc { font-size:.82rem; color:rgba(255,255,255,.55); line-height:1.5; }
+
+  /* TEAM */
+  #team { background:var(--white); }
+  .team-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:1.25rem; }
+  .team-card { background:var(--cream); border-radius:14px; padding:1.5rem 1rem; text-align:center; border:1px solid rgba(13,74,42,.08); transition:transform .2s,box-shadow .2s; }
+  .team-card:hover { transform:translateY(-6px); box-shadow:var(--shadow); }
+  .team-avatar { width:64px; height:64px; border-radius:50%; margin:0 auto .75rem; display:flex; align-items:center; justify-content:center; font-family:'Rajdhani',sans-serif; font-size:1.4rem; font-weight:700; color:var(--white); background:var(--forest); border:3px solid var(--leaf-pale); }
+  .team-name { font-family:'Rajdhani',sans-serif; font-size:.92rem; font-weight:700; color:var(--slate); margin-bottom:.2rem; }
+  .team-reg { font-size:.7rem; color:var(--muted); font-family:monospace; margin-bottom:.4rem; }
+  .team-role { font-size:.68rem; font-weight:600; background:var(--leaf-pale); color:var(--leaf-mid); padding:2px 8px; border-radius:20px; display:inline-block; }
+
+  /* CTA */
+  #cta { background:linear-gradient(135deg,var(--forest) 0%,#061f12 100%); padding:7rem 5%; text-align:center; position:relative; overflow:hidden; }
+  #cta::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(46,204,113,.08),transparent); }
+  .cta-title { font-family:'Rajdhani',sans-serif; font-size:clamp(2rem,4vw,3rem); font-weight:700; color:var(--white); margin-bottom:1rem; position:relative; }
+  .cta-sub { font-size:1rem; color:rgba(255,255,255,.65); max-width:500px; margin:0 auto 2.5rem; line-height:1.7; position:relative; }
+  .cta-actions { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; position:relative; }
+
+  /* FOOTER */
+  footer { background:#06130b; color:rgba(255,255,255,.45); padding:2rem 5%; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; font-size:.8rem; }
+  footer a { color:var(--leaf); text-decoration:none; }
+  .footer-logo { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1.1rem; color:var(--white); }
+  .footer-logo span { color:var(--leaf); }
+
+  /* MODAL */
+  .modal-overlay { display:none; position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.6); backdrop-filter:blur(4px); align-items:center; justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--white); border-radius:20px; padding:2.5rem; max-width:480px; width:90%; box-shadow:0 32px 80px rgba(0,0,0,.3); position:relative; animation:modalIn .3s ease; }
+  @keyframes modalIn { from { transform:scale(.92) translateY(20px); opacity:0; } }
+  .modal-close { position:absolute; top:1rem; right:1rem; background:var(--cream); border:none; cursor:pointer; width:32px; height:32px; border-radius:50%; font-size:1rem; color:var(--muted); display:flex; align-items:center; justify-content:center; }
+  .modal-title { font-family:'Rajdhani',sans-serif; font-size:1.5rem; font-weight:700; color:var(--forest); margin-bottom:.25rem; }
+  .modal-sub { font-size:.85rem; color:var(--muted); margin-bottom:1.5rem; }
+  .form-group { margin-bottom:1rem; }
+  .form-group label { display:block; font-size:.8rem; font-weight:600; color:var(--slate); margin-bottom:.35rem; }
+  .form-group select, .form-group input, .form-group textarea { width:100%; padding:.65rem .9rem; border:1.5px solid rgba(13,74,42,.15); border-radius:8px; font-family:'Inter',sans-serif; font-size:.875rem; color:var(--slate); background:var(--cream); outline:none; transition:border-color .2s; }
+  .form-group select:focus, .form-group input:focus, .form-group textarea:focus { border-color:var(--leaf-mid); background:var(--white); }
+  .upload-zone { border:2px dashed rgba(13,74,42,.2); border-radius:8px; padding:1.5rem; text-align:center; cursor:pointer; color:var(--muted); font-size:.85rem; transition:border-color .2s; }
+  .upload-zone:hover { border-color:var(--leaf-mid); }
+  .submit-btn { width:100%; padding:.85rem; background:var(--forest); color:var(--white); border:none; cursor:pointer; border-radius:10px; font-family:'Rajdhani',sans-serif; font-size:1.05rem; font-weight:700; margin-top:.5rem; transition:background .2s; }
+  .submit-btn:hover { background:var(--leaf-mid); }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:2rem; right:2rem; z-index:300; background:var(--forest); color:var(--white); padding:1rem 1.5rem; border-radius:12px; display:flex; align-items:center; gap:.75rem; box-shadow:0 8px 32px rgba(0,0,0,.3); transform:translateY(20px); opacity:0; transition:transform .4s,opacity .4s; font-size:.875rem; }
+  .toast.show { transform:translateY(0); opacity:1; }
+  .toast-icon { font-size:1.2rem; }
+
+  /* RESPONSIVE */
+  @media(max-width:1024px) {
+    #hero { grid-template-columns:1fr; padding-top:80px; text-align:center; }
+    .hero-sub { margin:0 auto 2rem; }
+    .hero-actions { justify-content:center; }
+    .hero-badges { justify-content:center; }
+    .hero-visual { order:-1; }
+    #stats { grid-template-columns:repeat(2,1fr); }
+    .problem-grid { grid-template-columns:1fr; }
+    .steps-container { grid-template-columns:1fr; }
+    .steps-container::before { display:none; }
+    .tech-grid { grid-template-columns:repeat(2,1fr); }
+    .team-grid { grid-template-columns:repeat(3,1fr); }
+  }
+  @media(max-width:640px) {
+    #stats { grid-template-columns:repeat(2,1fr); }
+    .tech-grid { grid-template-columns:1fr; }
+    .team-grid { grid-template-columns:repeat(2,1fr); }
+    nav .nav-links { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#hero">SW<span>R</span>MS</a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#tech">Technology</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><span class="nav-user">👤 {{ user.first_name }}</span></li>
+    <li><a href="{% url 'logout' %}" class="nav-logout">Logout</a></li>
+    <li><a href="#" class="nav-cta" onclick="openModal()">📍 Report Waste</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">Njiro Environment · Arusha, Tanzania</div>
+    <h1 class="hero-title">A Cleaner City<br><span class="accent">Starts With</span><br>One Report</h1>
+    <p class="hero-sub">The Smart Waste Reporting &amp; Monitoring System (SWRMS) turns every Njiro resident into an environmental guardian — connecting communities to authorities in real time.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="openModal()">📍 Report Waste Now</button>
+      <a class="btn-secondary" href="#how">See How It Works</a>
+    </div>
+    <div class="hero-badges">
+      <div class="badge">✓ Community-Driven</div>
+      <div class="badge">✓ Real-Time GPS Tracking</div>
+      <div class="badge">✓ Vision 2050 Aligned</div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="map-mockup">
+      <div class="map-header">
+        <div class="map-dot" style="background:#ff5f57"></div>
+        <div class="map-dot" style="background:#ffbd2e;margin-left:4px"></div>
+        <div class="map-dot" style="background:#28c840;margin-left:4px"></div>
+        <div class="map-title-bar">swrms.njiro.tz/live-map</div>
+      </div>
+      <div class="map-body">
+        <div class="map-grid"></div>
+        <div class="pin" style="left:22%;top:18%"><div class="pin-dot green"></div><div class="pin-label">✓ Cleared</div></div>
+        <div class="pin" style="left:55%;top:28%"><div class="pin-dot amber"></div><div class="pin-label">⚠ Pending</div></div>
+        <div class="pin" style="left:38%;top:55%"><div class="pin-dot red"></div><div class="pin-label">🚨 Critical</div></div>
+        <div class="pin" style="left:70%;top:60%"><div class="pin-dot amber"></div><div class="pin-label">⚠ Dispatched</div></div>
+        <div class="pin" style="left:12%;top:68%"><div class="pin-dot green"></div><div class="pin-label">✓ Cleared</div></div>
+        <div class="report-feed">
+          <div class="feed-title"><span class="live-dot"></span>Live Reports</div>
+          <div class="feed-item" id="feed1"><span class="feed-type type-plastic">Plastic</span><span class="feed-loc">Njiro Rd, Block C</span><span class="feed-status status-pending">Pending</span></div>
+          <div class="feed-item" id="feed2"><span class="feed-type type-hazard">Hazardous</span><span class="feed-loc">Market St, Area 7</span><span class="feed-status status-dispatch">Dispatched</span></div>
+          <div class="feed-item" id="feed3"><span class="feed-type type-organic">Organic</span><span class="feed-loc">Moshi Rd Junction</span><span class="feed-status status-resolved">Resolved ✓</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stat-item"><div class="stat-num" data-target="500">0</div><div class="stat-label">Reports / Month (Target)</div></div>
+  <div class="stat-item"><div class="stat-num" data-target="72" data-suffix="h">0h</div><div class="stat-label">Max Response Time</div></div>
+  <div class="stat-item"><div class="stat-num" data-target="5">0</div><div class="stat-label">Waste Categories</div></div>
+  <div class="stat-item"><div class="stat-num" data-target="100" data-suffix="%">0%</div><div class="stat-label">GPS-Verified Reports</div></div>
+</div>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="problem-grid">
+    <div>
+      <div class="section-eyebrow">The Challenge</div>
+      <h2 class="section-title">Bridging the Visibility Gap in Njiro</h2>
+      <p class="section-sub">Unauthorized dump sites sit unattended for weeks — not from lack of will, but lack of awareness.</p>
+      <div class="problem-cards">
+        <div class="problem-card critical"><div class="pc-icon">🦟</div><div><div class="pc-title">Seasonal Disease Outbreaks</div><div class="pc-text">Stagnant waste breeds mosquitoes and waterborne pathogens, contributing to malaria, cholera, and typhoid.</div></div></div>
+        <div class="problem-card warning"><div class="pc-icon">🚧</div><div><div class="pc-title">Blocked Drainage &amp; Flooding</div><div class="pc-text">Improper disposal clogs drainage, turning routine rains into destructive floods.</div></div></div>
+        <div class="problem-card info"><div class="pc-icon">📡</div><div><div class="pc-title">No Communication Channel</div><div class="pc-text">Without a reporting tool, concerns never reach decision-makers until the situation escalates.</div></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="quote-block">
+        <p class="quote-text">"Walking through our neighbourhoods, it is common to see unauthorized dump sites that stay for weeks. We are solving the Visibility Gap."</p>
+        <div class="quote-attr">— SWRMS Project Team, IAA Arusha</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-eyebrow">The Process</div>
+  <h2 class="section-title">Three Steps to a Cleaner Njiro</h2>
+  <p class="section-sub">Designed to be intuitive and accessible — technology that serves the people.</p>
+  <div class="steps-container">
+    <div class="step-card"><div class="step-num-wrap"><div class="step-icon">📸</div><div class="step-num">1</div></div><div class="step-title">Capture &amp; Tag</div><p class="step-text">Spot a waste pile, snap a photo, submit. The app auto-tags GPS — no manual entry. Report reaches authorities in seconds.</p></div>
+    <div class="step-card"><div class="step-num-wrap"><div class="step-icon">🔍</div><div class="step-num">2</div></div><div class="step-title">Analyse &amp; Prioritise</div><p class="step-text">System categorises waste type and assigns priority. Njiro Environment staff see it on the live dashboard and dispatch a team.</p></div>
+    <div class="step-card"><div class="step-num-wrap"><div class="step-icon">✅</div><div class="step-num">3</div></div><div class="step-title">Action &amp; Feedback</div><p class="step-text">Once cleared, status updates to "Resolved." The reporting citizen receives a notification confirming their contribution.</p></div>
+  </div>
+</section>
+
+<!-- TECH -->
+<section id="tech">
+  <div class="section-eyebrow">Technical Foundation</div>
+  <h2 class="section-title">Built for Speed, Security &amp; Scale</h2>
+  <p class="section-sub">A modern stack chosen for Tanzania's digital infrastructure context.</p>
+  <div class="tech-grid">
+    <div class="tech-card"><div class="tech-icon">🌐</div><div class="tech-tag">Frontend</div><div class="tech-name">HTML5 / CSS3 / JavaScript</div><div class="tech-desc">Responsive, mobile-first interface accessible from any smartphone browser.</div></div>
+    <div class="tech-card"><div class="tech-icon">🐍</div><div class="tech-tag">Backend</div><div class="tech-name">Python (Django)</div><div class="tech-desc">Robust server-side processing, authentication, and API management.</div></div>
+    <div class="tech-card"><div class="tech-icon">🗄️</div><div class="tech-tag">Database</div><div class="tech-name">PostgreSQL</div><div class="tech-desc">Reliable relational database for user accounts, reports, and GPS data.</div></div>
+    <div class="tech-card"><div class="tech-icon">🗺️</div><div class="tech-tag">Geolocation</div><div class="tech-name">Google Maps API</div><div class="tech-desc">Pinpoint GPS for every report and route optimisation for collection teams.</div></div>
+    <div class="tech-card"><div class="tech-icon">📲</div><div class="tech-tag">Notifications</div><div class="tech-name">SMS Gateway / Email</div><div class="tech-desc">Real-time two-way communication for residents and staff.</div></div>
+    <div class="tech-card"><div class="tech-icon">☁️</div><div class="tech-tag">Hosting</div><div class="tech-name">Cloud (AWS / DigitalOcean)</div><div class="tech-desc">Scalable infrastructure ensuring 99.9% uptime as the system expands.</div></div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team">
+  <div style="text-align:center;max-width:640px;margin:0 auto 3rem;">
+    <div class="section-eyebrow">The Team</div>
+    <h2 class="section-title" style="margin:0 auto;">Group 4 — Bachelor of Cyber Security</h2>
+    <p class="section-sub" style="margin:.75rem auto 0;">Institute of Accountancy Arusha (IAA) · Module: CY07210 · Facilitator: Dr kiwango</p>
+  </div>
+  <div class="team-grid">
+    <div class="team-card"><div class="team-avatar">JS</div><div class="team-name">Joshua Charles Shirima</div><div class="team-reg">BCSe-01-0427-2025</div><div class="team-role">Team Lead</div></div>
+    <div class="team-card"><div class="team-avatar">AM</div><div class="team-name">Allen Mwaijage Ngaiza</div><div class="team-reg">BCSe-01-128-2025</div><div class="team-role">Backend Dev</div></div>
+    <div class="team-card"><div class="team-avatar">EE</div><div class="team-name">Erick Ephraim Sigareth</div><div class="team-reg">BCSe-01-0405-2025</div><div class="team-role">Frontend Dev</div></div>
+    <div class="team-card"><div class="team-avatar">MM</div><div class="team-name">Masome Mahaja Mwelemi</div><div class="team-reg">BCSe-01-0245-2025</div><div class="team-role">Database &amp; GIS</div></div>
+    <div class="team-card"><div class="team-avatar">AZ</div><div class="team-name">Alredy Zephania Taroge</div><div class="team-reg">BCSE-01-0139-2025</div><div class="team-role">Systems Analyst</div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-title">Ready to Build a Cleaner Njiro?</div>
+  <p class="cta-sub">Every report filed is a vote for a healthier community.</p>
+  <div class="cta-actions">
+    <button class="btn-primary" onclick="openModal()">📍 File a Waste Report</button>
+    <a class="btn-secondary" href="#problem">Learn More</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">SW<span>R</span>MS</div>
+  <div>Smart Waste Reporting &amp; Monitoring System · Njiro, Arusha, Tanzania</div>
+  <div>Group 4 · IAA  · 2025</div>
+</footer>
+
+<!-- REPORT MODAL -->
+<div class="modal-overlay" id="reportModal" onclick="closeModalOnOverlay(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">📍 Report Waste Site</div>
+    <div class="modal-sub">Your report goes directly to Njiro Environment Press.</div>
+
+    <div id="report-success" style="display:none;background:#E8F8EE;border:1px solid #27AE60;border-radius:8px;padding:1rem;text-align:center;color:#0D4A2A;font-weight:600;margin-bottom:1rem;">
+      ✅ Report submitted successfully! Njiro Environment Press has been notified.
+    </div>
+
+    <form id="report-form" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label>Waste Type</label>
+        <select id="waste_type" name="waste_type" required>
+          <option value="">Select category…</option>
+          <option value="plastic">🛍️ Plastic / Packaging</option>
+          <option value="organic">🌿 Organic Waste</option>
+          <option value="hazardous">⚠️ Hazardous / Chemical</option>
+          <option value="industrial">🏗️ Industrial / Construction</option>
+          <option value="bulk">📦 Bulk / Large Items</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Location / Landmark</label>
+        <input type="text" id="location" name="location" placeholder="e.g. Njiro Road, near Block C market…" required/>
+      </div>
+
+      <div class="form-group">
+        <label>Description (optional)</label>
+        <textarea id="description" name="description" rows="3" placeholder="Size of site, any hazards…" style="resize:vertical;width:100%;padding:.65rem .9rem;border:1.5px solid rgba(13,74,42,.15);border-radius:8px;font-family:'Inter',sans-serif;font-size:.875rem;background:#F7F9F4;outline:none;"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Photo (optional)</label>
+        <div class="upload-zone" onclick="document.getElementById('photo').click()">
+          📷 Tap to attach a photo
+        </div>
+        <input type="file" id="photo" name="photo" accept="image/*" style="display:none" onchange="showPhotoName(this)"/>
+        <div id="photoPreview" style="margin-top:.5rem;font-size:.8rem;color:var(--leaf-mid);"></div>
+      </div>
+
+      <!-- GPS hidden fields -->
+      <input type="hidden" id="latitude"  name="latitude"/>
+      <input type="hidden" id="longitude" name="longitude"/>
+
+      <button type="button" class="submit-btn" onclick="submitReport()">
+        Submit Report to Njiro Environment Press →
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="toast-icon">✅</span><div><div style="font-weight:600;font-size:.9rem;">Report Submitted!</div><div style="font-size:.75rem;opacity:.75;">Njiro Environment Press has been notified.</div></div></div>
+
+<script>
+// Feed animation
+['feed1','feed2','feed3'].forEach(function(id,i){
+  setTimeout(function(){ document.getElementById(id).classList.add('show'); }, 600+i*500);
+});
+var feedData=[
+  {type:'type-plastic',tl:'Plastic',loc:'Soweto St, Block A',sl:'status-pending',st:'Pending'},
+  {type:'type-organic',tl:'Organic',loc:'Njiro Market Area',sl:'status-resolved',st:'Resolved ✓'},
+  {type:'type-hazard',tl:'Hazardous',loc:'Industrial Zone',sl:'status-dispatch',st:'Dispatched'},
+];
+var fi=0;
+setInterval(function(){
+  var r=feedData[fi%feedData.length];
+  var el=document.getElementById('feed'+((fi%3)+1));
+  el.classList.remove('show');
+  setTimeout(function(){
+    el.innerHTML='<span class="feed-type '+r.type+'">'+r.tl+'</span><span class="feed-loc">'+r.loc+'</span><span class="feed-status '+r.sl+'">'+r.st+'</span>';
+    el.classList.add('show');
+  },300);
+  fi++;
+},3500);
+
+// Counter animation
+var statsObs=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.stat-num').forEach(function(el){
+        var t=+el.dataset.target, sf=el.dataset.suffix||'', s=0, step=t/60;
+        var timer=setInterval(function(){ s+=step; if(s>=t){s=t;clearInterval(timer);} el.textContent=Math.round(s)+sf; },20);
+      });
+      statsObs.unobserve(e.target);
+    }
+  });
+},{threshold:0.4});
+var statsEl=document.getElementById('stats');
+if(statsEl) statsObs.observe(statsEl);
+
+// GPS
+// GPS — hidden fields
+function detectGPS() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      function(p) {
+        document.getElementById('latitude').value  = p.coords.latitude.toFixed(6);
+        document.getElementById('longitude').value = p.coords.longitude.toFixed(6);
+      },
+      function() {
+        // Arusha fallback
+        document.getElementById('latitude').value  = '-3.366667';
+        document.getElementById('longitude').value = '36.683333';
+      }
+    );
+  }
+}
+
+function showPhotoName(input) {
+  if (input.files && input.files[0]) {
+    document.getElementById('photoPreview').textContent = '📎 ' + input.files[0].name + ' attached';
+  }
+}
+
+function submitReport() {
+  var type = document.getElementById('waste_type').value;
+  var loc  = document.getElementById('location').value.trim();
+
+  if (!type || !loc) {
+    alert('Please select waste type and enter location.');
+    return;
+  }
+
+  var form  = document.getElementById('report-form');
+  var data  = new FormData(form);
+  var csrf  = form.querySelector('[name=csrfmiddlewaretoken]').value;
+
+  fetch('/report/submit/', {
+    method:  'POST',
+    headers: {'X-CSRFToken': csrf},
+    body:    data,
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (data.success) {
+      document.getElementById('report-form').style.display    = 'none';
+      document.getElementById('report-success').style.display = 'block';
+      setTimeout(function() { closeModal(); }, 3000);
+      // Reset form
+      form.reset();
+      document.getElementById('photoPreview').textContent = '';
+      document.getElementById('report-form').style.display = 'block';
+      document.getElementById('report-success').style.display = 'none';
+    } else {
+      alert('Error: ' + data.error);
+    }
+  })
+  .catch(function() {
+    alert('Connection error. Please try again.');
+  });
+}
+
+// Modal
+function openModal(){
+  document.getElementById('reportModal').classList.add('open');
+  document.body.style.overflow='hidden';
+  setTimeout(detectGPS,200);
+}
+function closeModal(){
+  document.getElementById('reportModal').classList.remove('open');
+  document.body.style.overflow='';
+}
+function closeModalOnOverlay(e){ if(e.target===e.currentTarget) closeModal(); }
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
+
+function handlePhotoUpload(input){
+  if(input.files&&input.files[0]) document.getElementById('photoPreview').textContent='📎 '+input.files[0].name+' attached';
+}
+
+function submitReport() {
+  var type = document.getElementById('waste_type').value;
+  var loc  = document.getElementById('location').value.trim();
+
+  if (!type || !loc) {
+    alert('Please select waste type and enter location.');
+    return;
+  }
+
+  // Pata CSRF token
+  var csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+  // Tengeneza FormData na data zote
+  var data = new FormData();
+  data.append('csrfmiddlewaretoken', csrf);
+  data.append('waste_type',  type);
+  data.append('location',    loc);
+  data.append('description', document.getElementById('description').value);
+  data.append('latitude',    document.getElementById('latitude').value);
+  data.append('longitude',   document.getElementById('longitude').value);
+
+  // Ongeza picha kama ipo
+  var photoInput = document.getElementById('photo');
+  if (photoInput.files && photoInput.files[0]) {
+    data.append('photo', photoInput.files[0]);
+  }
+
+  // Tuma kwa server
+  fetch('/report/submit/', {
+    method:  'POST',
+    headers: {'X-CSRFToken': csrf},
+    body:    data,
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(result) {
+    if (result.success) {
+      // Onyesha success message
+      document.getElementById('report-form').style.display    = 'none';
+      document.getElementById('report-success').style.display = 'block';
+
+      // Reset baada ya sekunde 3
+      setTimeout(function() {
+        closeModal();
+        document.getElementById('report-form').style.display    = 'block';
+        document.getElementById('report-success').style.display = 'none';
+        document.getElementById('report-form').reset();
+        document.getElementById('photoPreview').textContent = '';
+      }, 3000);
+
+    } else {
+      alert('Error: ' + (result.error || 'Unknown error'));
+    }
+  })
+  .catch(function(err) {
+    console.error(err);
+    alert('Connection error. Please try again.');
+  });
+}
+</script>
+</body>
+</html>

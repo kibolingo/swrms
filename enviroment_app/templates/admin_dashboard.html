@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SWRMS — Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Inter',sans-serif;background:#eef2ee;color:#1A1A2E;}
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:60px;background:#0D4A2A;border-bottom:1px solid rgba(46,204,113,.2);}
+    .nav-logo{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.3rem;color:#fff;}
+    .nav-logo span{color:#2ECC71;}
+    .nav-right{display:flex;align-items:center;gap:1rem;}
+    .nav-user{font-size:.82rem;color:rgba(255,255,255,.7);}
+    .nav-btn{padding:.4rem 1rem;border-radius:6px;font-size:.82rem;font-weight:600;cursor:pointer;border:none;font-family:'Inter',sans-serif;}
+    .btn-site{background:rgba(255,255,255,.1);color:#fff;}
+    .btn-logout{background:rgba(231,76,60,.15);color:#ff7675;}
+
+    .layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 60px);margin-top:60px;}
+
+    /* Sidebar */
+    .sidebar{background:#0D4A2A;padding:1.5rem 0;}
+    .sb-label{font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:.4rem 1.25rem;margin-bottom:.25rem;}
+    .sb-item{display:flex;align-items:center;gap:.7rem;padding:.7rem 1.25rem;color:rgba(255,255,255,.65);cursor:pointer;transition:background .15s,color .15s;font-size:.85rem;border-left:3px solid transparent;}
+    .sb-item:hover{background:rgba(255,255,255,.06);color:#fff;}
+    .sb-item.active{background:rgba(46,204,113,.1);color:#2ECC71;border-left-color:#2ECC71;}
+    .sb-badge{margin-left:auto;background:#F4A827;color:#1a1a00;font-size:.62rem;font-weight:700;padding:1px 6px;border-radius:8px;}
+
+    /* Main */
+    .main{padding:1.75rem;overflow-y:auto;}
+    .page-title{font-family:'Rajdhani',sans-serif;font-size:1.7rem;font-weight:700;color:#0D4A2A;margin-bottom:.25rem;}
+    .page-sub{font-size:.82rem;color:#6B7A6E;margin-bottom:1.5rem;}
+
+    /* KPI */
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+    .kpi{background:#fff;border-radius:12px;padding:1.25rem 1.5rem;border:1px solid rgba(13,74,42,.07);display:flex;align-items:center;gap:1rem;}
+    .kpi-ico{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+    .ico-a{background:rgba(244,168,39,.12);}
+    .ico-g{background:#E8F8EE;}
+    .ico-b{background:rgba(52,152,219,.1);}
+    .ico-p{background:rgba(155,89,182,.1);}
+    .kpi-val{font-family:'Rajdhani',sans-serif;font-size:2rem;font-weight:700;color:#1A1A2E;line-height:1;}
+    .kpi-lbl{font-size:.72rem;color:#6B7A6E;margin-top:.2rem;}
+
+    /* Table card */
+    .card{background:#fff;border-radius:12px;border:1px solid rgba(13,74,42,.07);overflow:hidden;margin-bottom:1.5rem;}
+    .card-head{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid rgba(13,74,42,.07);}
+    .card-title{font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;color:#0D4A2A;}
+    .search-box{padding:.4rem .85rem;border:1.5px solid rgba(13,74,42,.12);border-radius:7px;font-size:.8rem;outline:none;color:#1A1A2E;background:#F7F9F4;width:200px;}
+    .filter-sel{padding:.4rem .75rem;border:1.5px solid rgba(13,74,42,.12);border-radius:7px;font-size:.8rem;outline:none;color:#1A1A2E;background:#F7F9F4;cursor:pointer;}
+
+    table{width:100%;border-collapse:collapse;}
+    thead th{padding:.65rem 1.25rem;text-align:left;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6B7A6E;background:#f5f8f5;border-bottom:1px solid rgba(13,74,42,.07);}
+    tbody tr{border-bottom:1px solid rgba(13,74,42,.04);transition:background .1s;}
+    tbody tr:hover{background:rgba(46,204,113,.025);}
+    td{padding:.8rem 1.25rem;font-size:.83rem;color:#1A1A2E;}
+    .td-mono{font-family:monospace;font-size:.76rem;color:#6B7A6E;}
+
+    .bs{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.67rem;font-weight:700;}
+    .bs-pending{background:rgba(244,168,39,.14);color:#a07010;}
+    .bs-resolved{background:rgba(46,204,113,.14);color:#27AE60;}
+    .bs-dispatched{background:rgba(155,89,182,.14);color:#9b59b6;}
+
+    .bt{display:inline-block;padding:2px 7px;border-radius:4px;font-size:.67rem;font-weight:600;}
+    .bt-plastic{background:rgba(52,152,219,.13);color:#2471a3;}
+    .bt-organic{background:rgba(39,174,96,.13);color:#27AE60;}
+    .bt-hazardous{background:rgba(231,76,60,.13);color:#e74c3c;}
+    .bt-industrial{background:rgba(155,89,182,.13);color:#9b59b6;}
+    .bt-bulk{background:rgba(244,168,39,.13);color:#a07010;}
+
+    .ab{padding:3px 9px;border-radius:5px;font-size:.7rem;font-weight:600;cursor:pointer;border:none;font-family:'Inter',sans-serif;}
+    .ab-dispatch{background:rgba(155,89,182,.14);color:#9b59b6;}
+    .ab-resolve{background:rgba(46,204,113,.14);color:#27AE60;}
+
+    .photo-thumb{width:40px;height:40px;border-radius:6px;object-fit:cover;border:1px solid rgba(13,74,42,.1);}
+    .no-photo{width:40px;height:40px;border-radius:6px;background:#f5f8f5;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#6B7A6E;}
+
+    @media(max-width:900px){.layout{grid-template-columns:1fr;}.sidebar{display:none;}.kpi-grid{grid-template-columns:repeat(2,1fr);}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">SW<span>R</span>MS <span style="font-size:.7rem;color:rgba(255,255,255,.4);font-weight:400;">Admin Panel</span></div>
+  <div class="nav-right">
+    <span class="nav-user">👤 {{ user.first_name }} {{ user.last_name }}</span>
+    <button class="nav-btn btn-site" onclick="location.href='{% url 'dashboard' %}'">🏠 Website</button>
+    <button class="nav-btn btn-logout" onclick="location.href='{% url 'logout' %}'">Logout</button>
+  </div>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-label">Overview</div>
+    <div class="sb-item active">📊 Dashboard</div>
+    <div class="sb-label" style="margin-top:.75rem;">Reports</div>
+    <div class="sb-item">📋 All Reports <span class="sb-badge">{{ pending }}</span></div>
+    <div class="sb-label" style="margin-top:.75rem;">System</div>
+    <div class="sb-item" onclick="location.href='{% url 'dashboard' %}'">🏠 Back to Site</div>
+    <div class="sb-item" onclick="location.href='{% url 'logout' %}'">🚪 Logout</div>
+  </aside>
+
+  <main class="main">
+    <div class="page-title">Admin Dashboard</div>
+    <div class="page-sub">Njiro Environment Press · Waste Reports Management</div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-ico ico-b">📋</div><div><div class="kpi-val">{{ total }}</div><div class="kpi-lbl">Total Reports</div></div></div>
+      <div class="kpi"><div class="kpi-ico ico-a">⚠️</div><div><div class="kpi-val">{{ pending }}</div><div class="kpi-lbl">Pending</div></div></div>
+      <div class="kpi"><div class="kpi-ico ico-p">🚛</div><div><div class="kpi-val">{{ dispatch }}</div><div class="kpi-lbl">Dispatched</div></div></div>
+      <div class="kpi"><div class="kpi-ico ico-g">✅</div><div><div class="kpi-val">{{ resolved }}</div><div class="kpi-lbl">Resolved</div></div></div>
+    </div>
+
+    <!-- Reports Table -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">All Waste Reports</div>
+        <div style="display:flex;gap:.5rem;">
+          <input class="search-box" type="text" placeholder="Search location…" oninput="filterTable(this.value)"/>
+          <select class="filter-sel" onchange="filterStatus(this.value)">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="dispatched">Dispatched</option>
+            <option value="resolved">Resolved</option>
+          </select>
+        </div>
+      </div>
+      <table id="reports-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Photo</th>
+            <th>Type</th>
+            <th>Location</th>
+            <th>Reporter</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          {% for report in reports %}
+          <tr data-status="{{ report.status }}" data-loc="{{ report.location|lower }}">
+            <td class="td-mono">RPT-{{ report.id }}</td>
+            <td>
+              {% if report.photo %}
+                <img src="{{ report.photo.url }}" class="photo-thumb" alt="photo"/>
+              {% else %}
+                <div class="no-photo">📷</div>
+              {% endif %}
+            </td>
+            <td><span class="bt bt-{{ report.waste_type }}">{{ report.get_waste_type_display }}</span></td>
+            <td style="font-weight:600;">{{ report.location }}</td>
+            <td>{{ report.reporter.get_full_name|default:report.reporter.username }}</td>
+            <td style="font-size:.78rem;color:#6B7A6E;">{{ report.created_at|date:"d M Y" }}</td>
+            <td><span class="bs bs-{{ report.status }}">{{ report.get_status_display }}</span></td>
+            <td style="display:flex;gap:.3rem;">
+              {% if report.status != 'resolved' %}
+                <button class="ab ab-resolve" onclick="updateStatus({{ report.id }}, 'resolved', this)">✓ Resolve</button>
+              {% endif %}
+              {% if report.status == 'pending' %}
+                <button class="ab ab-dispatch" onclick="updateStatus({{ report.id }}, 'dispatched', this)">Dispatch</button>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" style="text-align:center;padding:2rem;color:#6B7A6E;">No reports yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script>
+function filterTable(q) {
+  document.querySelectorAll('#table-body tr').forEach(function(row) {
+    var loc = row.dataset.loc || '';
+    row.style.display = loc.includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+function filterStatus(s) {
+  document.querySelectorAll('#table-body tr').forEach(function(row) {
+    var status = row.dataset.status || '';
+    row.style.display = (!s || status === s) ? '' : 'none';
+  });
+}
+
+function updateStatus(id, status, btn) {
+  var csrf = '{{ csrf_token }}';
+  var fd = new FormData();
+  fd.append('status', status);
+  fetch('/report/update/' + id + '/', {
+    method: 'POST',
+    headers: {'X-CSRFToken': csrf},
+    body: fd,
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (data.success) {
+      location.reload();
+    }
+  });
+}
+</script>
+</body>
+</html>
