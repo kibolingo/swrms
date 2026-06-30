@@ -121,3 +121,12 @@ def update_report(request, report_id):
             report.save()
             return JsonResponse({'success': True})
     return JsonResponse({'success': False})
+
+def create_temp_admin(request):
+    if not CustomUser.objects.filter(email='admin@njiro.tz').exists():
+        CustomUser.objects.create_superuser(
+            username='admin', email='admin@njiro.tz', password='Admin12345',
+            role='admin'
+        )
+        return JsonResponse({'success': True, 'message': 'Admin created!'})
+    return JsonResponse({'success': False, 'message': 'Admin already exists.'})
